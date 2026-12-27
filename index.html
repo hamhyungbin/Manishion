@@ -283,6 +283,12 @@ footer{background:var(--navy);color:#b9cbe8;padding:56px 0 40px;margin-top:20px}
 .mypage-rows .row b{color:var(--navy)}
 .mypage-rows .row span{color:var(--muted);font-weight:600;text-align:right}
 .empty-box{text-align:center;color:var(--muted);font-weight:600;border:1.5px dashed var(--line);border-radius:16px;padding:34px 20px;margin-bottom:22px;line-height:1.8}
+.order-list{display:grid;gap:10px;margin-bottom:22px}
+.order-row{background:var(--ice2);border-radius:14px;padding:16px 18px;font-size:14px}
+.order-row .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:5px}
+.order-row .top b{color:var(--navy)}
+.order-row .status{font-weight:800;color:var(--mint-d)}
+.order-row .meta{color:var(--muted);font-weight:600;line-height:1.7}
 .toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);opacity:0;visibility:hidden;background:var(--navy);color:#fff;font-weight:700;font-size:15px;padding:15px 24px;border-radius:99px;z-index:120;transition:.3s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 .top-btn{position:fixed;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:48px;height:48px;border-radius:14px;border:0;background:var(--navy);color:#fff;font-size:19px;z-index:50;box-shadow:var(--shadow)}
@@ -620,7 +626,7 @@ footer{background:var(--navy);color:#b9cbe8;padding:56px 0 40px;margin-top:20px}
         <details><summary>교환·반품은 어떻게 신청하나요?</summary><div class="a">상품 수령 후 <b>7일 이내</b>에 manishion@naver.com 으로 신청해 주세요. 단순 변심 시 왕복 배송비는 고객 부담이며, 개봉·사용으로 상품 가치가 훼손된 경우 제한될 수 있습니다. <b>초기 불량·오배송은 무료</b>로 교환·반품해 드립니다.</div></details>
         <details><summary>A/S 보증기간은 얼마인가요?</summary><div class="a">구매일로부터 <b>1년 무상 A/S</b>를 제공합니다. 고객 과실로 인한 고장과 소모품은 무상 보증에서 제외됩니다. 접수는 manishion@naver.com 으로 문의해 주세요.</div></details>
         <details><summary>어떤 부위에 사용할 수 있나요?</summary><div class="a">무릎, 허리, 어깨, 종아리, 목 등 스트랩으로 고정하거나 손으로 댈 수 있는 부위에 사용하실 수 있습니다. 본 제품은 의료기기가 아니며, 불편함이 지속되면 전문가와 상담하세요.</div></details>
-        <details><summary>결제는 어떻게 하나요?</summary><div class="a">카드·계좌이체·간편결제 버튼을 준비해 두었고, 결제 시스템 연동이 완료되면 바로 결제하실 수 있습니다. 연동 전까지는 주문서 화면에서 안내 메시지가 표시됩니다.</div></details>
+        <details><summary>결제는 어떻게 하나요?</summary><div class="a">주문서에서 결제하기를 누르면 주문이 먼저 접수되고 주문번호가 안내됩니다. 카드·계좌이체·간편결제 시스템 연동이 완료되면 그 주문번호로 바로 결제하실 수 있어요.</div></details>
       </div>
     </div>
   </section>
@@ -766,7 +772,7 @@ footer{background:var(--navy);color:#b9cbe8;padding:56px 0 40px;margin-top:20px}
       <div class="row"><b>교환·반품 / A/S</b><span>manishion@naver.com</span></div>
     </div>
     <h4 style="margin:0 0 12px;color:var(--navy);font-size:16px">주문 내역</h4>
-    <div class="empty-box">아직 주문 내역이 없어요.<br>쿨링 큐브를 주문하면 이곳에서 배송 상태를 확인할 수 있습니다.</div>
+    <div id="mypageOrders"><div class="empty-box">주문 내역을 불러오는 중이에요…</div></div>
     <div class="form-actions">
       <button class="btn primary" id="mypageShopBtn">쿨링 큐브 보러 가기</button>
       <button class="btn ghost" id="logoutBtn">로그아웃</button>
@@ -852,7 +858,16 @@ footer{background:var(--navy);color:#b9cbe8;padding:56px 0 40px;margin-top:20px}
 <div class="toast" id="toast" role="status"></div>
 <button class="top-btn" id="topBtn" aria-label="맨 위로">↑</button>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* ===== Supabase 연동 =====
+   Publishable 키는 공개용 키로, 데이터 접근은 RLS 정책으로 보호됩니다. */
+var SUPABASE_URL = "https://bmpgmksndlmvpkvobqbm.supabase.co";
+var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cnMwNj42ACwxUEdfdmbcRw_L2jJ1DCr";
+var sb = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+  : null;
+
 /* ===== 상품 / 정책 상수 ===== */
 var PRODUCT = { id:"cooling-cube", name:"쿨링 큐브", price:149000, listPrice:157000 };
 var SHIPPING_FEE = 3000; /* 무료배송 없음 */
@@ -864,7 +879,7 @@ var SHIPPING_FEE = 3000; /* 무료배송 없음 */
 var PAYMENT = { provider: null, ready: false };
 function requestPayment(order){
   if(!PAYMENT.ready){
-    return { ok:false, message:"결제 시스템 연동 준비 중입니다. PG 계약이 완료되면 선택하신 결제수단(" + order.methodLabel + ")으로 바로 결제하실 수 있어요. 최종 결제 금액은 " + won(order.total) + "이며, 문의는 manishion@naver.com 으로 주세요." };
+    return { ok:false, message:"주문이 접수됐어요. 주문번호는 " + order.orderNo + " 입니다. 결제 시스템 연동 준비 중이라 아직 결제가 완료된 것은 아니에요. PG 계약이 완료되면 선택하신 결제수단(" + order.methodLabel + ")으로 바로 결제하실 수 있으며, 최종 결제 금액은 " + won(order.total) + "입니다. 주문번호를 보관해 주시고, 문의는 manishion@naver.com 으로 주세요." };
   }
   /* TODO: PG 결제창 호출 (order.total, order.method, order.buyer ...) */
   return { ok:true };
@@ -887,7 +902,7 @@ var PARTS = [
   {id:"neck", label:"목", sub:"손으로 대고 사용", note:"<b>목</b>은 손으로 가볍게 대고 사용하세요. 처음에는 약한 단계(냉 16℃ / 온 35℃)부터 시작해 취향에 맞는 온도를 찾아보세요."}
 ];
 
-var state = { qty:1, cartQty:0, user:null, members:{}, payMethod:"card", payLabel:"신용·체크카드" };
+var state = { qty:1, cartQty:0, user:null, payMethod:"card", payLabel:"신용·체크카드" };
 var byId = function(id){ return document.getElementById(id); };
 var won = function(n){ return n.toLocaleString("ko-KR") + "원"; };
 
@@ -1050,7 +1065,7 @@ var notEmpty = function(v){ return v.trim().length > 0; };
 var AUTH_COPY = {
   login: ["로그인", "마니션 회원으로 주문 내역과 배송지를 관리하세요."],
   join: ["회원가입", "가입하면 주문 내역 조회와 배송지 관리가 편해져요."],
-  guest: ["비회원 주문 조회", "주문번호와 주문 시 입력한 휴대폰 번호로 조회하세요."]
+  guest: ["비회원 주문 조회", "비회원 주문 조회는 준비 중이에요. 주문번호를 보관해 주세요."]
 };
 function switchTab(tab){
   Array.prototype.forEach.call(document.querySelectorAll("#authTabs button"), function(b){
@@ -1083,8 +1098,72 @@ function setUser(user){
 }
 byId("joinAgree").addEventListener("click", function(){ this.classList.toggle("on"); });
 
+function esc(v){
+  return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function authErrorKo(err){
+  var m = (err && err.message ? err.message : "").toLowerCase();
+  if(m.indexOf("already registered") > -1 || m.indexOf("already been registered") > -1 || m.indexOf("user already") > -1)
+    return "이미 가입된 이메일이에요. 로그인해 주세요.";
+  if(m.indexOf("invalid login credentials") > -1)
+    return "이메일 또는 비밀번호가 일치하지 않아요.";
+  if(m.indexOf("email not confirmed") > -1)
+    return "이메일 인증이 완료되지 않았어요. 받은 메일의 인증 링크를 눌러 주세요.";
+  if(m.indexOf("password") > -1 && (m.indexOf("weak") > -1 || m.indexOf("short") > -1 || m.indexOf("least") > -1))
+    return "비밀번호는 8자 이상으로 입력해 주세요.";
+  if(m.indexOf("invalid email") > -1 || m.indexOf("unable to validate email") > -1)
+    return "올바른 이메일 형식을 입력해 주세요.";
+  if(m.indexOf("rate limit") > -1 || m.indexOf("too many") > -1)
+    return "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.";
+  if(m.indexOf("fetch") > -1 || m.indexOf("network") > -1)
+    return "네트워크 연결을 확인한 뒤 다시 시도해 주세요.";
+  return "처리 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.";
+}
+function setBusy(form, busy, label){
+  var btn = form.querySelector('button[type="submit"]');
+  if(!btn) return;
+  if(busy){ btn.dataset.label = btn.textContent; btn.textContent = label; btn.disabled = true; }
+  else { if(btn.dataset.label) btn.textContent = btn.dataset.label; btn.disabled = false; }
+}
+function requireSb(){
+  if(sb) return true;
+  toast("회원 서비스를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.");
+  return false;
+}
+
+/* 로그인한 사용자의 profiles 행을 읽어 헤더/상태에 반영 */
+function loadProfile(authUser){
+  var meta = authUser.user_metadata || {};
+  var fallback = {
+    id: authUser.id,
+    name: meta.name || (authUser.email || "").split("@")[0],
+    email: authUser.email || "",
+    phone: meta.phone || ""
+  };
+  setUser(fallback);
+  return sb.from("profiles").select("id,name,phone,created_at").eq("id", authUser.id).maybeSingle()
+    .then(function(res){
+      if(res.error || !res.data) return fallback;
+      var user = { id: authUser.id, name: res.data.name || fallback.name, email: authUser.email || "", phone: res.data.phone || fallback.phone };
+      if(state.user && state.user.id === authUser.id) setUser(user);
+      return user;
+    })
+    .catch(function(){ return fallback; });
+}
+function applySession(session){
+  if(session && session.user){ loadProfile(session.user); }
+  else { setUser(null); }
+}
+if(sb){
+  sb.auth.getSession().then(function(res){ applySession(res.data && res.data.session); }).catch(function(){});
+  sb.auth.onAuthStateChange(function(_event, session){ applySession(session); });
+}
+
 byId("joinForm").addEventListener("submit", function(e){
   e.preventDefault();
+  if(!requireSb()) return;
   var name = byId("joinName"), email = byId("joinEmail"), phone = byId("joinPhone"),
       pw = byId("joinPw"), pw2 = byId("joinPw2");
   var ok = true;
@@ -1095,24 +1174,67 @@ byId("joinForm").addEventListener("submit", function(e){
   ok = setValid(pw2, pw2.value === pw.value && pw2.value.length > 0) && ok;
   if(!ok){ toast("입력 내용을 다시 확인해 주세요."); return; }
   if(!byId("joinAgree").classList.contains("on")){ toast("필수 약관에 동의해 주세요."); return; }
-  var user = { name: name.value.trim(), email: email.value.trim(), phone: phone.value.trim() };
-  state.members[user.email] = user;
-  setUser(user);
-  closeModal("authModal");
-  toast(user.name + "님, 마니션에 오신 것을 환영해요!");
+  var form = this;
+  var profile = { name: name.value.trim(), phone: phone.value.trim() };
+  setBusy(form, true, "가입 중…");
+  sb.auth.signUp({
+    email: email.value.trim(),
+    password: pw.value,
+    options: { data: profile }
+  }).then(function(res){
+    if(res.error) throw res.error;
+    var authUser = res.data && res.data.user;
+    /* 이메일 인증이 꺼져 있어 가입 즉시 세션이 생깁니다.
+       이미 가입된 이메일이면 user는 오지만 identities가 비어 있을 수 있어요. */
+    if(authUser && authUser.identities && authUser.identities.length === 0){
+      throw new Error("User already registered");
+    }
+    if(!authUser) throw new Error("signup failed");
+    if(res.data.session){
+      return sb.from("profiles").upsert({ id: authUser.id, name: profile.name, phone: profile.phone })
+        .then(function(pRes){
+          if(pRes.error) throw pRes.error;
+          return loadProfile(authUser);
+        });
+    }
+    return null;
+  }).then(function(user){
+    setBusy(form, false);
+    closeModal("authModal");
+    form.reset();
+    byId("joinAgree").classList.remove("on");
+    if(user){ toast(profile.name + "님, 마니션에 오신 것을 환영해요!"); }
+    else { toast("가입이 접수됐어요. 이메일 인증 후 로그인해 주세요."); }
+  }).catch(function(err){
+    setBusy(form, false);
+    toast(authErrorKo(err));
+  });
 });
 byId("loginForm").addEventListener("submit", function(e){
   e.preventDefault();
+  if(!requireSb()) return;
   var email = byId("loginEmail"), pw = byId("loginPw");
   var ok = true;
   ok = setValid(email, isEmail(email.value)) && ok;
   ok = setValid(pw, pw.value.length > 0) && ok;
   if(!ok){ toast("이메일과 비밀번호를 확인해 주세요."); return; }
-  var known = state.members[email.value.trim()];
-  var user = known || { name: email.value.trim().split("@")[0], email: email.value.trim(), phone: "" };
-  setUser(user);
-  closeModal("authModal");
-  toast(user.name + "님, 다시 오셨네요. 쿨하게 쉬어 가세요.");
+  var form = this;
+  setBusy(form, true, "로그인 중…");
+  sb.auth.signInWithPassword({ email: email.value.trim(), password: pw.value })
+    .then(function(res){
+      if(res.error) throw res.error;
+      return loadProfile(res.data.user);
+    })
+    .then(function(user){
+      setBusy(form, false);
+      closeModal("authModal");
+      form.reset();
+      toast(user.name + "님, 다시 오셨네요. 쿨하게 쉬어 가세요.");
+    })
+    .catch(function(err){
+      setBusy(form, false);
+      toast(authErrorKo(err));
+    });
 });
 byId("guestForm").addEventListener("submit", function(e){
   e.preventDefault();
@@ -1122,25 +1244,73 @@ byId("guestForm").addEventListener("submit", function(e){
   ok = setValid(phone, isPhone(phone.value)) && ok;
   if(!ok){ toast("주문번호와 휴대폰 번호를 확인해 주세요."); return; }
   var n = byId("guestNotice");
-  n.textContent = "조회된 주문이 없습니다. 주문번호와 휴대폰 번호를 다시 확인해 주세요. 결제 시스템 연동이 완료되기 전에는 접수된 주문이 없을 수 있으며, 문의는 manishion@naver.com 으로 주세요.";
+  n.textContent = "비회원 주문 조회는 준비 중이에요. 주문 시 안내된 주문번호(" + no.value.trim() + ")를 보관해 주시고, 조회가 필요하시면 manishion@naver.com 또는 0507-1351-3199로 문의해 주세요. 회원으로 주문하신 경우 로그인 후 마이페이지에서 바로 확인할 수 있어요.";
   n.classList.add("show");
 });
 
 /* 마이페이지 */
+function renderMypageOrders(){
+  var box = byId("mypageOrders");
+  if(!state.user || !sb){
+    box.innerHTML = '<div class="empty-box">로그인 후 주문 내역을 확인할 수 있어요.</div>';
+    return;
+  }
+  box.innerHTML = '<div class="empty-box">주문 내역을 불러오는 중이에요…</div>';
+  sb.from("orders")
+    .select("order_no,product_name,quantity,amount,shipping_fee,payment_method,status,created_at")
+    .eq("user_id", state.user.id)
+    .order("created_at", { ascending: false })
+    .then(function(res){
+      if(res.error) throw res.error;
+      var rows = res.data || [];
+      if(!rows.length){
+        box.innerHTML = '<div class="empty-box">아직 주문 내역이 없어요.<br>쿨링 큐브를 주문하면 이곳에서 주문 상태를 확인할 수 있습니다.</div>';
+        return;
+      }
+      box.innerHTML = '<div class="order-list">' + rows.map(function(o){
+        var d = o.created_at ? new Date(o.created_at) : null;
+        var dateText = d && !isNaN(d) ? d.toLocaleDateString("ko-KR") : "";
+        return '<div class="order-row"><div class="top"><b>' + esc(o.product_name) + ' ' + esc(o.quantity) + '개</b>' +
+          '<span class="status">' + esc(o.status || "결제대기") + '</span></div>' +
+          '<div class="meta">주문번호 ' + esc(o.order_no) + (dateText ? ' · ' + esc(dateText) : '') + '<br>' +
+          '결제 금액 ' + won(Number(o.amount) || 0) + ' (배송비 ' + won(Number(o.shipping_fee) || 0) + ' 포함)' +
+          (o.payment_method ? ' · ' + esc(o.payment_method) : '') + '</div></div>';
+      }).join("") + '</div>';
+    })
+    .catch(function(){
+      box.innerHTML = '<div class="empty-box">주문 내역을 불러오지 못했어요.<br>잠시 후 다시 열어 주세요.</div>';
+    });
+}
 byId("userChip").addEventListener("click", function(){
   if(!state.user) return;
   byId("mypageLead").textContent = state.user.name + "님, 오늘도 쿨하게 쉬고 계신가요?";
   byId("mypageInfo").textContent = state.user.email + (state.user.phone ? " · " + state.user.phone : "");
   openModal("mypageModal");
+  renderMypageOrders();
+  if(sb){
+    sb.from("profiles").select("name,phone").eq("id", state.user.id).maybeSingle().then(function(res){
+      if(!res.error && res.data && state.user){
+        state.user.name = res.data.name || state.user.name;
+        state.user.phone = res.data.phone || state.user.phone;
+        byId("mypageLead").textContent = state.user.name + "님, 오늘도 쿨하게 쉬고 계신가요?";
+        byId("mypageInfo").textContent = state.user.email + (state.user.phone ? " · " + state.user.phone : "");
+        setUser(state.user);
+      }
+    }).catch(function(){});
+  }
 });
 byId("mypageShopBtn").addEventListener("click", function(){
   closeModal("mypageModal");
   document.getElementById("product").scrollIntoView({behavior:"smooth"});
 });
 byId("logoutBtn").addEventListener("click", function(){
-  setUser(null);
-  closeModal("mypageModal");
-  toast("로그아웃했어요. 또 만나요.");
+  var done = function(){
+    setUser(null);
+    closeModal("mypageModal");
+    toast("로그아웃했어요. 또 만나요.");
+  };
+  if(sb){ sb.auth.signOut().then(done).catch(done); }
+  else { done(); }
 });
 
 /* ===== 주문서 / 결제 ===== */
@@ -1173,8 +1343,18 @@ Array.prototype.forEach.call(document.querySelectorAll(".pay-btn"), function(btn
 });
 byId("orderAgree").addEventListener("click", function(){ this.classList.toggle("on"); });
 
+function makeOrderNo(){
+  var d = new Date();
+  var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+  var date = "" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+  var rand = "";
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  for(var i = 0; i < 6; i++){ rand += chars.charAt(Math.floor(Math.random() * chars.length)); }
+  return "MNS-" + date + "-" + rand;
+}
 byId("checkoutForm").addEventListener("submit", function(e){
   e.preventDefault();
+  if(!requireSb()) return;
   var ok = true;
   ok = setValid(byId("buyerName"), notEmpty(byId("buyerName").value)) && ok;
   ok = setValid(byId("buyerPhone"), isPhone(byId("buyerPhone").value)) && ok;
@@ -1186,6 +1366,7 @@ byId("checkoutForm").addEventListener("submit", function(e){
   if(!byId("orderAgree").classList.contains("on")){ toast("주문 동의에 체크해 주세요."); return; }
   var t = cartTotals();
   var order = {
+    orderNo: makeOrderNo(),
     product: PRODUCT.name, qty: t.qty, items: t.items, save: t.save,
     shipping: t.ship, total: t.total,
     method: state.payMethod, methodLabel: state.payLabel,
@@ -1196,11 +1377,46 @@ byId("checkoutForm").addEventListener("submit", function(e){
       memo: byId("shipMemo").value
     }
   };
-  var result = requestPayment(order);
+  var addressText = "[" + order.shippingAddress.zip + "] " + order.shippingAddress.addr +
+    (order.shippingAddress.addr2 ? " " + order.shippingAddress.addr2 : "") +
+    " (수령인: " + order.shippingAddress.name + ")" +
+    (order.shippingAddress.memo ? " / 배송 메모: " + order.shippingAddress.memo : "");
+  var form = this;
   var n = byId("payNotice");
-  n.textContent = result.message;
-  n.classList.add("show");
-  n.scrollIntoView({behavior:"smooth", block:"nearest"});
+  n.classList.remove("show", "ok");
+  setBusy(form, true, "주문 접수 중…");
+  /* 결제(PG)보다 먼저 주문을 DB에 저장합니다. amount는 배송비 포함 최종 금액입니다. */
+  sb.from("orders").insert({
+    order_no: order.orderNo,
+    user_id: state.user ? state.user.id : null,
+    product_name: order.product,
+    quantity: order.qty,
+    amount: order.total,
+    shipping_fee: order.shipping,
+    buyer_name: order.buyer.name,
+    buyer_phone: order.buyer.phone,
+    buyer_email: order.buyer.email,
+    address: addressText,
+    payment_method: order.methodLabel,
+    status: "결제대기"
+  }).then(function(res){
+    if(res.error) throw res.error;
+    setBusy(form, false);
+    var result = requestPayment(order);
+    n.textContent = result.message;
+    n.classList.add("show", "ok");
+    n.scrollIntoView({behavior:"smooth", block:"nearest"});
+    toast("주문이 접수됐어요. 주문번호 " + order.orderNo);
+  }).catch(function(err){
+    setBusy(form, false);
+    var msg = (err && err.message ? err.message : "").toLowerCase();
+    n.textContent = msg.indexOf("duplicate") > -1 || msg.indexOf("unique") > -1
+      ? "주문번호가 겹쳤어요. 결제하기를 한 번 더 눌러 주세요."
+      : "주문 저장에 실패했어요. 네트워크 연결을 확인한 뒤 다시 시도해 주세요. 계속 실패하면 manishion@naver.com 으로 문의해 주세요.";
+    n.classList.remove("ok");
+    n.classList.add("show");
+    n.scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
 });
 
 /* ===== 기타 ===== */
