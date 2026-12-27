@@ -8,6 +8,7 @@
 <title>마니션 Manishion — 쿨링 큐브 | 많이 시원해? 마니션해!</title>
 <meta name="description" content="냉찜질·온찜질·냉온 교대를 한 대로. 마니션 쿨링 큐브 공식 쇼핑몰입니다. 상시 5% 할인 149,000원.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap">
 <style>
 :root{
   --navy:#0b2a5b; --navy2:#123a7a; --ink:#16233a; --muted:#64748f;
@@ -221,6 +222,14 @@ nav.main .hot{color:var(--mint-d)}
 .brand-logo{width:auto;height:112px;object-fit:contain;margin-bottom:20px}
 .brand h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-1.2px;margin:0 0 16px;color:var(--navy);line-height:1.2}
 .brand p{color:#3d4c68;font-size:16.5px;margin:0 0 14px}
+.anno{margin:26px 0 28px;background:linear-gradient(135deg,var(--ice2),var(--ice));border:1px solid var(--line);border-radius:24px;padding:28px 30px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start}
+.anno-year{font-family:"Noto Serif KR","Nanum Myeongjo",serif;color:var(--navy);line-height:1;text-align:center;padding-top:2px}
+.anno-year span{display:block;font-size:15px;letter-spacing:3px;color:var(--mint-d);font-weight:700;margin-bottom:7px}
+.anno-year b{font-size:54px;font-weight:900;letter-spacing:-1px}
+.anno h3{margin:0 0 10px;font-size:19px;color:var(--navy);letter-spacing:-.4px;line-height:1.45}
+.anno p{font-size:15px;line-height:1.75;margin:0 0 10px}
+.anno p:last-child{margin-bottom:0}
+.anno p strong{color:var(--navy)}
 
 /* faq */
 .faq{max-width:820px;margin:0 auto}
@@ -388,6 +397,10 @@ footer{background:var(--navy);color:#b9cbe8;padding:56px 0 40px;margin-top:20px}
   .buy-row{flex-direction:column}
   .how-grid{grid-template-columns:1fr}
   .hero-price .price{font-size:27px}
+  .anno{grid-template-columns:1fr;gap:14px;padding:24px}
+  .anno-year{text-align:left;display:flex;align-items:baseline;gap:10px}
+  .anno-year span{margin-bottom:0}
+  .anno-year b{font-size:44px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -744,6 +757,14 @@ footer{background:var(--navy);color:#b9cbe8;padding:56px 0 40px;margin-top:20px}
         <h2>쿨하게, 고양이처럼.<br>회복도 즐거움이어야 하니까.</h2>
         <p>마니션은 헬스엔터테인먼트 브랜드입니다. 건강 관리를 숙제가 아니라, 하루 중 가장 기다려지는 시간으로 만들고 싶어요.</p>
         <p>고양이는 잘 쉬는 법을 압니다. 늘어지고, 기지개 켜고, 쿨하게 털어내죠. 쿨링 큐브는 그 리듬을 당신의 일상에 가져오는 마니션의 첫 번째 기기입니다.</p>
+        <div class="anno">
+          <div class="anno-year"><span>Anno</span><b>1445</b></div>
+          <div>
+            <h3>로고 속 ‘Anno 1445’에는 세종대왕의 마음이 담겨 있습니다</h3>
+            <p>1445년은 세종대왕의 명으로 조선 최대의 의학 백과사전 『의방유취』가 완성된 해입니다. 365권에 이르는 방대한 의학 지식을 한데 모아 백성의 건강을 돌보려 했던, 한국 의학과 건강의 기반을 다진 해이기도 합니다.</p>
+            <p>마니션은 그 뜻을 이어받아 로고에 <strong>Anno 1445</strong>를 새겼습니다. 백성을 생각한 세종의 마음처럼, 일상의 건강을 돌보는 제품을 정직하게 만들겠다는 다짐입니다.</p>
+          </div>
+        </div>
         <a class="btn ghost" href="#product">쿨링 큐브 보러 가기</a>
       </div>
     </div>
