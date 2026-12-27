@@ -312,9 +312,31 @@ footer{background:var(--navy);color:#b9cbe8;padding:56px 0 40px;margin-top:20px}
 .order-summary .item b{font-size:15px}
 .order-summary .item span{display:block;font-size:13px;color:var(--muted);font-weight:600}
 .mypage-rows{display:grid;gap:12px;margin-bottom:22px}
-.mypage-rows .row{display:flex;justify-content:space-between;gap:14px;background:var(--ice2);border-radius:14px;padding:16px 18px;font-size:14.5px}
-.mypage-rows .row b{color:var(--navy)}
-.mypage-rows .row span{color:var(--muted);font-weight:600;text-align:right}
+.mypage-rows .row{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--ice2);border-radius:14px;padding:16px 18px;font-size:14.5px}
+.mypage-rows .row b{color:var(--navy);white-space:nowrap;word-break:keep-all;flex:none}
+.mypage-rows .row span{color:var(--muted);font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+.mypage-sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.mypage-sec-head h4{margin:0;color:var(--navy);font-size:16px;white-space:nowrap;word-break:keep-all}
+.small-btn{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:10px;padding:8px 14px;font-weight:800;font-size:13.5px;white-space:nowrap;word-break:keep-all}
+.small-btn:hover{background:var(--ice2)}
+.small-btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.small-btn.danger{color:var(--red);border-color:#f5c6c2}
+.small-btn.danger:hover{background:#fff1f0}
+.small-btn:disabled{opacity:.45;cursor:not-allowed}
+.address-list{display:grid;gap:10px;margin-bottom:22px}
+.address-card{background:var(--ice2);border:1.5px solid transparent;border-radius:14px;padding:16px 18px;font-size:14px}
+.address-card.is-default{border-color:var(--mint);background:var(--ice)}
+.address-card .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.address-card .top b{color:var(--navy);font-size:15px}
+.address-card .meta{color:var(--muted);font-weight:600;line-height:1.7;overflow-wrap:anywhere}
+.address-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.address-form{border:1.5px solid var(--line);border-radius:16px;padding:20px 18px 6px;margin-bottom:22px}
+.address-form h5{margin:0 0 16px;font-size:15.5px;color:var(--navy);white-space:nowrap;word-break:keep-all}
+.address-form .agree-row{margin-top:4px;margin-bottom:16px}
+.order-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.order-row .status.cancelled{color:var(--muted)}
+.order-row.cancelled{opacity:.72}
+.confirm-text{font-size:13.5px;font-weight:700;color:var(--red)}
 .empty-box{text-align:center;color:var(--muted);font-weight:600;border:1.5px dashed var(--line);border-radius:16px;padding:34px 20px;margin-bottom:22px;line-height:1.8}
 .order-list{display:grid;gap:10px;margin-bottom:22px}
 .order-row{background:var(--ice2);border-radius:14px;padding:16px 18px;font-size:14px}
@@ -885,10 +907,42 @@ footer{background:var(--navy);color:#b9cbe8;padding:56px 0 40px;margin-top:20px}
     <p class="lead" id="mypageLead"></p>
     <div class="mypage-rows">
       <div class="row"><b>회원 정보</b><span id="mypageInfo"></span></div>
-      <div class="row"><b>배송지 관리</b><span>주문 시 입력한 배송지가 저장됩니다</span></div>
       <div class="row"><b>교환·반품 / A/S</b><span>manishion@naver.com</span></div>
     </div>
-    <h4 style="margin:0 0 12px;color:var(--navy);font-size:16px">주문 내역</h4>
+    <div class="mypage-sec-head">
+      <h4>배송지 관리</h4>
+      <button type="button" class="small-btn primary" id="addressAddBtn">+ 배송지 추가</button>
+    </div>
+    <div id="addressList"><div class="empty-box">배송지를 불러오는 중이에요…</div></div>
+    <form class="address-form" id="addressForm" novalidate hidden>
+      <h5 id="addressFormTitle">배송지 추가</h5>
+      <div class="form-2col">
+        <div class="field"><label for="addrRecipient">수령인</label>
+          <input id="addrRecipient" type="text" placeholder="받는 분 이름" autocomplete="name">
+          <div class="err">수령인을 입력해 주세요.</div></div>
+        <div class="field"><label for="addrPhone">휴대폰 번호</label>
+          <input id="addrPhone" type="tel" placeholder="010-0000-0000" autocomplete="tel">
+          <div class="err">휴대폰 번호를 정확히 입력해 주세요.</div></div>
+      </div>
+      <div class="field"><label for="addrZip">우편번호</label>
+        <input id="addrZip" type="text" inputmode="numeric" placeholder="5자리 숫자" autocomplete="postal-code">
+        <div class="err">우편번호 5자리를 입력해 주세요.</div></div>
+      <div class="field"><label for="addr1">배송 주소</label>
+        <input id="addr1" type="text" placeholder="도로명 주소" autocomplete="street-address">
+        <div class="err">배송 주소를 입력해 주세요.</div></div>
+      <div class="field"><label for="addr2">상세 주소</label>
+        <input id="addr2" type="text" placeholder="동·호수 등 상세 주소">
+      </div>
+      <div class="agree-row">
+        <button type="button" class="agree-toggle" id="addrDefault" aria-label="기본 배송지로 설정" aria-pressed="false">✓</button>
+        <span>기본 배송지로 설정 <span style="color:var(--muted)">(주문서에 자동으로 채워져요)</span></span>
+      </div>
+      <div class="form-actions" style="grid-template-columns:1fr 1fr;margin-top:0;margin-bottom:14px">
+        <button class="btn ghost" type="button" id="addressCancelBtn">취소</button>
+        <button class="btn primary" type="submit" id="addressSaveBtn">배송지 저장</button>
+      </div>
+    </form>
+    <div class="mypage-sec-head"><h4>주문 내역</h4></div>
     <div id="mypageOrders"><div class="empty-box">주문 내역을 불러오는 중이에요…</div></div>
     <div class="form-actions">
       <button class="btn primary" id="mypageShopBtn">쿨링 큐브 보러 가기</button>
@@ -1019,7 +1073,7 @@ var PARTS = [
   {id:"neck", label:"목", sub:"손으로 대고 사용", note:"<b>목</b>은 손으로 가볍게 대고 사용하세요. 처음에는 약한 단계(냉 16℃ / 온 35℃)부터 시작해 취향에 맞는 온도를 찾아보세요."}
 ];
 
-var state = { qty:1, cartQty:0, user:null, payMethod:"card", payLabel:"신용·체크카드" };
+var state = { qty:1, cartQty:0, user:null, payMethod:"card", payLabel:"신용·체크카드", addresses:[], editingAddressId:null };
 var byId = function(id){ return document.getElementById(id); };
 var won = function(n){ return n.toLocaleString("ko-KR") + "원"; };
 
@@ -1365,7 +1419,192 @@ byId("guestForm").addEventListener("submit", function(e){
   n.classList.add("show");
 });
 
-/* 마이페이지 */
+/* 마이페이지 — 배송지 관리 (Supabase public.addresses, RLS: 본인만 CRUD) */
+function fetchAddresses(){
+  if(!state.user || !sb) return Promise.resolve([]);
+  return sb.from("addresses")
+    .select("id,user_id,recipient,phone,zipcode,address1,address2,is_default,created_at")
+    .eq("user_id", state.user.id)
+    .order("is_default", { ascending: false })
+    .order("created_at", { ascending: false })
+    .then(function(res){
+      if(res.error) throw res.error;
+      state.addresses = res.data || [];
+      return state.addresses;
+    });
+}
+function renderAddressList(){
+  var box = byId("addressList");
+  var rows = state.addresses;
+  if(!rows.length){
+    box.innerHTML = '<div class="empty-box">저장된 배송지가 없어요.<br>배송지를 추가하면 주문할 때 자동으로 채워집니다.</div>';
+    return;
+  }
+  box.innerHTML = '<div class="address-list">' + rows.map(function(a){
+    return '<div class="address-card' + (a.is_default ? ' is-default' : '') + '">' +
+      '<div class="top"><b>' + esc(a.recipient) + '</b>' +
+      (a.is_default ? '<span class="tag">기본 배송지</span>' : '') +
+      '<span style="color:var(--muted);font-weight:600;font-size:13.5px">' + esc(a.phone) + '</span></div>' +
+      '<div class="meta">[' + esc(a.zipcode) + '] ' + esc(a.address1) +
+      (a.address2 ? ' ' + esc(a.address2) : '') + '</div>' +
+      '<div class="address-actions" data-addr-actions="' + esc(a.id) + '">' +
+      (a.is_default ? '' : '<button type="button" class="small-btn" data-addr-action="default" data-id="' + esc(a.id) + '">기본으로 설정</button>') +
+      '<button type="button" class="small-btn" data-addr-action="edit" data-id="' + esc(a.id) + '">수정</button>' +
+      '<button type="button" class="small-btn danger" data-addr-action="delete" data-id="' + esc(a.id) + '">삭제</button>' +
+      '</div></div>';
+  }).join("") + '</div>';
+}
+function renderAddresses(){
+  var box = byId("addressList");
+  if(!state.user || !sb){
+    box.innerHTML = '<div class="empty-box">로그인 후 배송지를 관리할 수 있어요.</div>';
+    return;
+  }
+  box.innerHTML = '<div class="empty-box">배송지를 불러오는 중이에요…</div>';
+  fetchAddresses().then(renderAddressList).catch(function(){
+    box.innerHTML = '<div class="empty-box">배송지를 불러오지 못했어요.<br>잠시 후 다시 열어 주세요.</div>';
+  });
+}
+function setAddrDefaultToggle(on){
+  var t = byId("addrDefault");
+  t.classList.toggle("on", !!on);
+  t.setAttribute("aria-pressed", on ? "true" : "false");
+}
+byId("addrDefault").addEventListener("click", function(){
+  setAddrDefaultToggle(!this.classList.contains("on"));
+});
+function openAddressForm(addr){
+  state.editingAddressId = addr ? addr.id : null;
+  byId("addressFormTitle").textContent = addr ? "배송지 수정" : "배송지 추가";
+  byId("addressSaveBtn").textContent = addr ? "수정 저장" : "배송지 저장";
+  byId("addrRecipient").value = addr ? (addr.recipient || "") : (state.user ? state.user.name : "");
+  byId("addrPhone").value = addr ? (addr.phone || "") : (state.user && state.user.phone ? state.user.phone : "");
+  byId("addrZip").value = addr ? (addr.zipcode || "") : "";
+  byId("addr1").value = addr ? (addr.address1 || "") : "";
+  byId("addr2").value = addr ? (addr.address2 || "") : "";
+  /* 첫 배송지는 기본 배송지로 제안 */
+  setAddrDefaultToggle(addr ? !!addr.is_default : state.addresses.length === 0);
+  ["addrRecipient","addrPhone","addrZip","addr1"].forEach(function(id){
+    byId(id).closest(".field").classList.remove("invalid");
+  });
+  var form = byId("addressForm");
+  form.hidden = false;
+  form.scrollIntoView({behavior:"smooth", block:"nearest"});
+  byId("addrRecipient").focus();
+}
+function closeAddressForm(){
+  state.editingAddressId = null;
+  byId("addressForm").hidden = true;
+  byId("addressForm").reset();
+  setAddrDefaultToggle(false);
+}
+byId("addressAddBtn").addEventListener("click", function(){
+  if(!state.user){ toast("로그인 후 배송지를 추가할 수 있어요."); return; }
+  openAddressForm(null);
+});
+byId("addressCancelBtn").addEventListener("click", closeAddressForm);
+/* 기본 배송지는 하나만 유지: 지정한 배송지 외 나머지의 is_default 해제 */
+function clearOtherDefaults(keepId){
+  return sb.from("addresses").update({ is_default:false })
+    .eq("user_id", state.user.id).neq("id", keepId)
+    .then(function(res){ if(res.error) throw res.error; });
+}
+byId("addressForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  if(!requireSb() || !state.user) return;
+  var recipient = byId("addrRecipient"), phone = byId("addrPhone"),
+      zip = byId("addrZip"), addr1 = byId("addr1"), addr2 = byId("addr2");
+  var ok = true;
+  ok = setValid(recipient, notEmpty(recipient.value)) && ok;
+  ok = setValid(phone, isPhone(phone.value)) && ok;
+  ok = setValid(zip, isZip(zip.value)) && ok;
+  ok = setValid(addr1, notEmpty(addr1.value)) && ok;
+  if(!ok){ toast("배송지 입력 내용을 다시 확인해 주세요."); return; }
+  var isDefault = byId("addrDefault").classList.contains("on") ||
+    (!state.editingAddressId && state.addresses.length === 0);
+  var payload = {
+    user_id: state.user.id,
+    recipient: recipient.value.trim(),
+    phone: phone.value.trim(),
+    zipcode: zip.value.trim(),
+    address1: addr1.value.trim(),
+    address2: addr2.value.trim(),
+    is_default: isDefault
+  };
+  var editingId = state.editingAddressId;
+  var saveBtn = byId("addressSaveBtn");
+  saveBtn.disabled = true;
+  saveBtn.textContent = "저장 중…";
+  var query = editingId
+    ? sb.from("addresses").update(payload).eq("id", editingId).eq("user_id", state.user.id)
+    : sb.from("addresses").insert(payload);
+  query.select("id").single()
+    .then(function(res){
+      if(res.error) throw res.error;
+      if(isDefault) return clearOtherDefaults(res.data.id);
+    })
+    .then(function(){
+      saveBtn.disabled = false;
+      closeAddressForm();
+      toast(editingId ? "배송지를 수정했어요." : "배송지를 추가했어요.");
+      renderAddresses();
+    })
+    .catch(function(){
+      saveBtn.disabled = false;
+      saveBtn.textContent = editingId ? "수정 저장" : "배송지 저장";
+      toast("배송지 저장에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    });
+});
+byId("addressList").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-addr-action]");
+  if(!btn || !state.user || !sb) return;
+  var action = btn.getAttribute("data-addr-action");
+  var id = btn.getAttribute("data-id");
+  var addr = state.addresses.filter(function(a){ return String(a.id) === String(id); })[0];
+  if(action === "edit" && addr){ openAddressForm(addr); return; }
+  if(action === "default"){
+    btn.disabled = true;
+    sb.from("addresses").update({ is_default:true })
+      .eq("id", id).eq("user_id", state.user.id)
+      .then(function(res){
+        if(res.error) throw res.error;
+        return clearOtherDefaults(id);
+      })
+      .then(function(){ toast("기본 배송지로 설정했어요."); renderAddresses(); })
+      .catch(function(){ btn.disabled = false; toast("기본 배송지 설정에 실패했어요. 잠시 후 다시 시도해 주세요."); });
+    return;
+  }
+  if(action === "delete"){
+    var actions = btn.closest("[data-addr-actions]");
+    actions.innerHTML = '<span class="confirm-text">이 배송지를 삭제할까요?</span>' +
+      '<button type="button" class="small-btn danger" data-addr-confirm-delete="' + esc(id) + '">삭제 확정</button>' +
+      '<button type="button" class="small-btn" data-addr-cancel-delete="1">되돌리기</button>';
+    return;
+  }
+});
+byId("addressList").addEventListener("click", function(e){
+  var confirmBtn = e.target.closest("[data-addr-confirm-delete]");
+  var cancelBtn = e.target.closest("[data-addr-cancel-delete]");
+  if(cancelBtn){ renderAddressList(); return; }
+  if(!confirmBtn || !state.user || !sb) return;
+  var id = confirmBtn.getAttribute("data-addr-confirm-delete");
+  confirmBtn.disabled = true;
+  confirmBtn.textContent = "삭제 중…";
+  sb.from("addresses").delete().eq("id", id).eq("user_id", state.user.id)
+    .then(function(res){
+      if(res.error) throw res.error;
+      if(String(state.editingAddressId) === String(id)) closeAddressForm();
+      toast("배송지를 삭제했어요.");
+      renderAddresses();
+    })
+    .catch(function(){
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = "삭제 확정";
+      toast("배송지 삭제에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    });
+});
+
+/* 마이페이지 — 주문 내역 / 결제대기 주문 취소 */
 function renderMypageOrders(){
   var box = byId("mypageOrders");
   if(!state.user || !sb){
@@ -1374,7 +1613,7 @@ function renderMypageOrders(){
   }
   box.innerHTML = '<div class="empty-box">주문 내역을 불러오는 중이에요…</div>';
   sb.from("orders")
-    .select("order_no,product_name,quantity,amount,shipping_fee,payment_method,status,created_at")
+    .select("id,order_no,product_name,quantity,amount,shipping_fee,payment_method,status,created_at")
     .eq("user_id", state.user.id)
     .order("created_at", { ascending: false })
     .then(function(res){
@@ -1387,22 +1626,65 @@ function renderMypageOrders(){
       box.innerHTML = '<div class="order-list">' + rows.map(function(o){
         var d = o.created_at ? new Date(o.created_at) : null;
         var dateText = d && !isNaN(d) ? d.toLocaleDateString("ko-KR") : "";
-        return '<div class="order-row"><div class="top"><b>' + esc(o.product_name) + ' ' + esc(o.quantity) + '개</b>' +
-          '<span class="status">' + esc(o.status || "결제대기") + '</span></div>' +
+        var status = o.status || "결제대기";
+        var cancelled = status === "취소";
+        return '<div class="order-row' + (cancelled ? ' cancelled' : '') + '"><div class="top"><b>' + esc(o.product_name) + ' ' + esc(o.quantity) + '개</b>' +
+          '<span class="status' + (cancelled ? ' cancelled' : '') + '">' + esc(cancelled ? "취소됨" : status) + '</span></div>' +
           '<div class="meta">주문번호 ' + esc(o.order_no) + (dateText ? ' · ' + esc(dateText) : '') + '<br>' +
           '결제 금액 ' + won(Number(o.amount) || 0) + ' (배송비 ' + won(Number(o.shipping_fee) || 0) + ' 포함)' +
-          (o.payment_method ? ' · ' + esc(o.payment_method) : '') + '</div></div>';
+          (o.payment_method ? ' · ' + esc(o.payment_method) : '') + '</div>' +
+          (status === "결제대기"
+            ? '<div class="order-actions" data-order-actions="' + esc(o.id) + '">' +
+              '<button type="button" class="small-btn danger" data-order-cancel="' + esc(o.id) + '" data-order-no="' + esc(o.order_no) + '">주문 취소</button></div>'
+            : '') +
+          '</div>';
       }).join("") + '</div>';
     })
     .catch(function(){
       box.innerHTML = '<div class="empty-box">주문 내역을 불러오지 못했어요.<br>잠시 후 다시 열어 주세요.</div>';
     });
 }
+byId("mypageOrders").addEventListener("click", function(e){
+  var cancelBtn = e.target.closest("[data-order-cancel]");
+  var confirmBtn = e.target.closest("[data-order-cancel-confirm]");
+  var undoBtn = e.target.closest("[data-order-cancel-undo]");
+  if(undoBtn){ renderMypageOrders(); return; }
+  if(cancelBtn){
+    var actions = cancelBtn.closest("[data-order-actions]");
+    actions.innerHTML = '<span class="confirm-text">결제 대기 중인 주문을 취소할까요?</span>' +
+      '<button type="button" class="small-btn danger" data-order-cancel-confirm="' + esc(cancelBtn.getAttribute("data-order-cancel")) + '">취소 확정</button>' +
+      '<button type="button" class="small-btn" data-order-cancel-undo="1">되돌리기</button>';
+    return;
+  }
+  if(!confirmBtn || !state.user || !sb) return;
+  var id = confirmBtn.getAttribute("data-order-cancel-confirm");
+  confirmBtn.disabled = true;
+  confirmBtn.textContent = "취소 중…";
+  sb.from("orders").update({ status:"취소" })
+    .eq("id", id).eq("user_id", state.user.id).eq("status", "결제대기")
+    .select("id")
+    .then(function(res){
+      if(res.error) throw res.error;
+      if(!res.data || !res.data.length){
+        toast("이미 처리된 주문이에요. 목록을 새로고침합니다.");
+      } else {
+        toast("주문이 취소됐어요.");
+      }
+      renderMypageOrders();
+    })
+    .catch(function(){
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = "취소 확정";
+      toast("주문 취소에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    });
+});
 byId("userChip").addEventListener("click", function(){
   if(!state.user) return;
   byId("mypageLead").textContent = state.user.name + "님, 오늘도 쿨하게 쉬고 계신가요?";
   byId("mypageInfo").textContent = state.user.email + (state.user.phone ? " · " + state.user.phone : "");
+  closeAddressForm();
   openModal("mypageModal");
+  renderAddresses();
   renderMypageOrders();
   if(sb){
     sb.from("profiles").select("name,phone").eq("id", state.user.id).maybeSingle().then(function(res){
@@ -1422,6 +1704,8 @@ byId("mypageShopBtn").addEventListener("click", function(){
 });
 byId("logoutBtn").addEventListener("click", function(){
   var done = function(){
+    state.addresses = [];
+    closeAddressForm();
     setUser(null);
     closeModal("mypageModal");
     toast("로그아웃했어요. 또 만나요.");
@@ -1446,6 +1730,21 @@ function openCheckout(){
     if(!byId("buyerEmail").value) byId("buyerEmail").value = state.user.email;
     if(state.user.phone && !byId("buyerPhone").value) byId("buyerPhone").value = state.user.phone;
     if(!byId("shipName").value) byId("shipName").value = state.user.name;
+    /* 기본 배송지가 있으면 배송지 칸을 자동으로 채웁니다. */
+    var applyDefaultAddress = function(rows){
+      var def = (rows || []).filter(function(a){ return a.is_default; })[0];
+      if(!def) return;
+      byId("shipName").value = def.recipient || byId("shipName").value;
+      byId("shipZip").value = def.zipcode || "";
+      byId("shipAddr").value = def.address1 || "";
+      byId("shipAddr2").value = def.address2 || "";
+      if(def.phone && !byId("buyerPhone").value) byId("buyerPhone").value = def.phone;
+    };
+    if(state.addresses.length){
+      applyDefaultAddress(state.addresses);
+    } else if(sb){
+      fetchAddresses().then(applyDefaultAddress).catch(function(){});
+    }
   }
   openModal("checkoutModal");
 }
