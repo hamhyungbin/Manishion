@@ -360,6 +360,27 @@ footer{background:var(--navy);color:#b9cbe8;padding:56px 0 40px;margin-top:20px}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 .top-btn{position:fixed;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:48px;height:48px;border-radius:14px;border:0;background:var(--navy);color:#fff;font-size:19px;z-index:50;box-shadow:var(--shadow)}
 
+/* legal (terms / privacy) */
+.ft-legal{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:34px}
+.ft-legal button{background:none;border:0;color:#dbe7f7;font-weight:700;font-size:14.5px;padding:10px 6px;min-height:44px}
+.ft-legal button.strong{color:#fff;font-weight:900}
+.ft-legal button:hover{color:#fff;text-decoration:underline}
+.ft-legal .sep{color:rgba(255,255,255,.35)}
+#legalModal{z-index:110}
+.legal-meta{background:var(--ice2);border-radius:14px;padding:16px 18px;font-size:14px;color:#3d4c68;line-height:1.75;margin-bottom:22px}
+.legal-meta b{color:var(--navy)}
+.legal-body{font-size:14.5px;color:#3d4c68;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}
+.legal-body h4{margin:28px 0 8px;font-size:16px;color:var(--navy);letter-spacing:-.3px}
+.legal-body h4:first-child{margin-top:0}
+.legal-body p{margin:0 0 10px}
+.legal-body ol,.legal-body ul{margin:0 0 12px;padding-left:22px;display:grid;gap:5px}
+.legal-body table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0 14px;line-height:1.65}
+.legal-body th,.legal-body td{border:1px solid var(--line);padding:10px 11px;text-align:left;vertical-align:top}
+.legal-body th{background:var(--ice2);color:var(--navy);font-weight:800}
+.legal-view{background:none;border:0;color:var(--mint-d);font-weight:800;text-decoration:underline;padding:6px 2px;font-size:13.5px;white-space:nowrap;min-height:36px}
+.agree-row>span{flex:1;min-width:0}
+.agree-row+.agree-row{margin-top:10px}
+
 @media(max-width:1024px){
   .how-grid{grid-template-columns:repeat(2,1fr)}
   .mode-grid{grid-template-columns:repeat(2,1fr)}
@@ -836,7 +857,12 @@ footer{background:var(--navy);color:#b9cbe8;padding:56px 0 40px;margin-top:20px}
         </p>
       </div>
     </div>
-    <div class="ft-bottom">
+    <div class="ft-legal">
+      <button type="button" data-legal-open="terms">이용약관</button>
+      <span class="sep">|</span>
+      <button type="button" class="strong" data-legal-open="privacy">개인정보처리방침</button>
+    </div>
+    <div class="ft-bottom" style="margin-top:16px">
       <span>© Manishion. All rights reserved.</span>
       <span>본 제품은 의료기기가 아닙니다.</span>
     </div>
@@ -904,8 +930,14 @@ footer{background:var(--navy);color:#b9cbe8;padding:56px 0 40px;margin-top:20px}
           <div class="err">비밀번호가 일치하지 않습니다.</div></div>
       </div>
       <div class="agree-row">
-        <button type="button" class="agree-toggle" id="joinAgree" aria-label="약관 동의">✓</button>
-        <span><b>(필수)</b> 이용약관과 개인정보 수집·이용에 동의합니다.</span>
+        <button type="button" class="agree-toggle" id="joinAgreeTerms" aria-label="이용약관 동의" aria-pressed="false">✓</button>
+        <span><b>(필수)</b> 이용약관 동의</span>
+        <button type="button" class="legal-view" data-legal-open="terms">전문 보기</button>
+      </div>
+      <div class="agree-row">
+        <button type="button" class="agree-toggle" id="joinAgreePrivacy" aria-label="개인정보 수집·이용 동의" aria-pressed="false">✓</button>
+        <span><b>(필수)</b> 개인정보 수집·이용 동의</span>
+        <button type="button" class="legal-view" data-legal-open="privacy">전문 보기</button>
       </div>
       <div class="form-actions"><button class="btn primary" type="submit">회원가입 완료</button></div>
       <p class="form-note">이미 회원이신가요? <button type="button" data-goto-tab="login">로그인</button></p>
@@ -1041,13 +1073,316 @@ footer{background:var(--navy);color:#b9cbe8;padding:56px 0 40px;margin-top:20px}
       </div>
       <div class="agree-row">
         <button type="button" class="agree-toggle" id="orderAgree" aria-label="주문 동의">✓</button>
-        <span><b>(필수)</b> 상품 정보와 배송·교환/반품 조건을 확인했으며, 주문에 동의합니다.</span>
+        <span><b>(필수)</b> 상품 정보와 배송·교환/반품 조건을 확인했으며, 주문에 동의합니다.<br>
+        <button type="button" class="legal-view" data-legal-open="terms">이용약관 보기</button> ·
+        <button type="button" class="legal-view" data-legal-open="privacy">개인정보처리방침 보기</button></span>
       </div>
       <div class="form-actions">
         <button class="btn primary" type="submit" id="payBtn">152,000원 결제하기</button>
       </div>
       <div class="notice" id="payNotice"></div>
     </form>
+  </div>
+</div>
+
+<!-- LEGAL MODAL : 이용약관 / 개인정보처리방침 -->
+<div class="modal" id="legalModal" role="dialog" aria-modal="true" aria-label="이용약관 및 개인정보처리방침">
+  <div class="modal-box wide" id="legalBox">
+    <button class="x modal-close" data-close="legalModal" aria-label="닫기">✕</button>
+    <h3 id="legalTitle">이용약관</h3>
+    <p class="lead">마니션 온라인 쇼핑몰(manishion.com) · 시행일 2026년 12월 27일</p>
+    <div class="tabs" id="legalTabs">
+      <button type="button" data-legal-tab="terms" class="active">이용약관</button>
+      <button type="button" data-legal-tab="privacy">개인정보처리방침</button>
+    </div>
+
+    <div class="legal-body" id="legalTerms">
+      <div class="legal-meta">
+        <b>사업자 정보</b><br>
+        상호: 마니션 · 대표자: 함형빈<br>
+        사업자등록번호: 625-42-01623 · 통신판매업 신고번호: 제2026-수원장안-0296호<br>
+        주소: 경기도 수원시 장안구 서부로 2139, 5층 5032-133호(율전동, SK HUB BLUE)<br>
+        고객센터: 0507-1351-3199 · 이메일: manishion@naver.com
+      </div>
+
+      <h4>제1조 (목적)</h4>
+      <p>이 약관은 마니션(이하 "회사")이 운영하는 온라인 쇼핑몰 manishion.com(이하 "몰")에서 제공하는 전자상거래 관련 서비스(이하 "서비스")를 이용함에 있어 회사와 이용자의 권리·의무 및 책임사항을 규정함을 목적으로 합니다.</p>
+
+      <h4>제2조 (정의)</h4>
+      <ol>
+        <li>"몰"이란 회사가 상품 또는 용역(이하 "상품")을 이용자에게 제공하기 위하여 컴퓨터 등 정보통신설비를 이용하여 상품을 거래할 수 있도록 설정한 가상의 영업장을 말하며, 아울러 몰을 운영하는 사업자의 의미로도 사용합니다.</li>
+        <li>"이용자"란 몰에 접속하여 이 약관에 따라 회사가 제공하는 서비스를 받는 회원 및 비회원을 말합니다.</li>
+        <li>"회원"이란 몰에 개인정보를 제공하여 회원등록을 한 자로서, 몰의 정보를 지속적으로 제공받으며 몰이 제공하는 서비스를 계속적으로 이용할 수 있는 자를 말합니다.</li>
+        <li>"비회원"이란 회원에 가입하지 않고 몰이 제공하는 서비스를 이용하는 자를 말합니다.</li>
+      </ol>
+
+      <h4>제3조 (약관의 명시와 개정)</h4>
+      <ol>
+        <li>회사는 이 약관의 내용과 상호, 대표자 성명, 영업소 소재지 주소, 전화번호, 이메일 주소, 사업자등록번호, 통신판매업 신고번호 등을 이용자가 쉽게 알 수 있도록 몰의 초기 화면 또는 연결 화면에 게시합니다.</li>
+        <li>회사는 「전자상거래 등에서의 소비자보호에 관한 법률」, 「약관의 규제에 관한 법률」, 「전자문서 및 전자거래기본법」, 「전자금융거래법」, 「정보통신망 이용촉진 및 정보보호 등에 관한 법률」, 「소비자기본법」 등 관련 법령을 위배하지 않는 범위에서 이 약관을 개정할 수 있습니다.</li>
+        <li>회사가 약관을 개정할 경우에는 적용일자 및 개정사유를 명시하여 현행 약관과 함께 몰에 그 적용일자 7일 이전부터 적용일자 전일까지 공지합니다. 다만, 이용자에게 불리하게 약관 내용을 변경하는 경우에는 최소한 30일 이상의 사전 유예기간을 두고 공지합니다.</li>
+        <li>개정 약관에 동의하지 않는 회원은 회원 탈퇴를 요청할 수 있으며, 개정 약관의 적용일자 이후에도 서비스를 계속 이용하는 경우 개정 약관에 동의한 것으로 봅니다.</li>
+      </ol>
+
+      <h4>제4조 (서비스의 제공 및 변경)</h4>
+      <ol>
+        <li>회사는 상품에 대한 정보 제공 및 구매계약의 체결, 구매계약이 체결된 상품의 배송, 기타 회사가 정하는 업무를 수행합니다.</li>
+        <li>회사는 상품의 품절 또는 기술적 사양의 변경 등의 경우에는 장차 체결되는 계약에 의해 제공할 상품의 내용을 변경할 수 있습니다. 이 경우에는 변경된 상품의 내용 및 제공일자를 명시하여 현재의 상품 내용을 게시한 곳에 즉시 공지합니다.</li>
+        <li>회사가 제공하기로 이용자와 계약을 체결한 서비스의 내용을 상품의 품절 또는 기술적 사양의 변경 등의 사유로 변경할 경우에는 그 사유를 이용자에게 통지 가능한 주소로 즉시 통지합니다. 이 경우 회사는 이로 인하여 이용자가 입은 손해를 배상합니다. 다만, 회사가 고의 또는 과실이 없음을 입증하는 경우에는 그러하지 아니합니다.</li>
+      </ol>
+
+      <h4>제5조 (회원가입)</h4>
+      <ol>
+        <li>이용자는 회사가 정한 가입 양식에 따라 회원정보를 기입하고 이 약관과 개인정보 수집·이용에 동의한다는 의사표시를 함으로써 회원가입을 신청합니다.</li>
+        <li>회사는 제1항과 같이 회원으로 가입할 것을 신청한 이용자 중 다음 각 호에 해당하지 않는 한 회원으로 등록합니다.
+          <ul>
+            <li>가입 신청자가 이 약관에 의하여 이전에 회원자격을 상실한 적이 있는 경우</li>
+            <li>등록 내용에 허위, 기재누락, 오기가 있는 경우</li>
+            <li>타인의 명의 또는 정보를 도용한 경우</li>
+            <li>만 14세 미만 아동이 법정대리인의 동의 없이 가입을 신청한 경우</li>
+            <li>기타 회원으로 등록하는 것이 회사의 기술상 현저히 지장이 있다고 판단되는 경우</li>
+          </ul>
+        </li>
+        <li>회원가입 계약의 성립 시기는 회사의 승낙이 회원에게 도달한 시점으로 합니다.</li>
+        <li>회원은 등록 사항에 변경이 있는 경우, 즉시 전자우편 기타 방법으로 회사에 그 변경사항을 알려야 합니다.</li>
+      </ol>
+
+      <h4>제6조 (회원 탈퇴 및 자격 상실 등)</h4>
+      <ol>
+        <li>회원은 회사에 언제든지 탈퇴를 요청할 수 있으며, 회사는 지체 없이 회원 탈퇴를 처리합니다. 다만, 진행 중인 주문·배송·교환·반품·환불 절차가 있는 경우 해당 절차가 완료된 후 탈퇴가 처리될 수 있습니다.</li>
+        <li>회원이 다음 각 호의 사유에 해당하는 경우, 회사는 회원자격을 제한 및 정지시킬 수 있습니다.
+          <ul>
+            <li>가입 신청 시에 허위 내용을 등록한 경우</li>
+            <li>몰을 이용하여 구입한 상품 등의 대금, 기타 몰 이용에 관련하여 회원이 부담하는 채무를 기일에 지급하지 않는 경우</li>
+            <li>다른 사람의 몰 이용을 방해하거나 그 정보를 도용하는 등 전자상거래 질서를 위협하는 경우</li>
+            <li>몰을 이용하여 법령 또는 이 약관이 금지하거나 공서양속에 반하는 행위를 하는 경우</li>
+          </ul>
+        </li>
+        <li>회사가 회원자격을 제한·정지시킨 후, 동일한 행위가 2회 이상 반복되거나 30일 이내에 그 사유가 시정되지 아니하는 경우 회사는 회원자격을 상실시킬 수 있습니다.</li>
+        <li>회사가 회원자격을 상실시키는 경우에는 회원등록을 말소합니다. 이 경우 회원에게 이를 통지하고, 회원등록 말소 전에 최소한 30일 이상의 기간을 정하여 소명할 기회를 부여합니다.</li>
+      </ol>
+
+      <h4>제7조 (회원에 대한 통지)</h4>
+      <ol>
+        <li>회사가 회원에 대한 통지를 하는 경우, 회원이 회사에 미리 약정하여 지정한 전자우편 주소 또는 휴대전화 번호로 할 수 있습니다.</li>
+        <li>회사는 불특정다수 회원에 대한 통지의 경우 1주일 이상 몰에 게시함으로써 개별 통지에 갈음할 수 있습니다. 다만, 회원 본인의 거래와 관련하여 중대한 영향을 미치는 사항에 대하여는 개별 통지를 합니다.</li>
+      </ol>
+
+      <h4>제8조 (구매신청 및 주문·결제)</h4>
+      <ol>
+        <li>이용자는 몰에서 다음 또는 이와 유사한 방법에 의하여 구매를 신청하며, 회사는 이용자가 구매신청을 함에 있어 다음의 각 내용을 알기 쉽게 제공하여야 합니다.
+          <ul>
+            <li>상품의 선택</li>
+            <li>주문자 및 수령인의 이름, 주소, 전화번호, 전자우편 주소 등의 입력</li>
+            <li>약관 내용, 청약철회권이 제한되는 서비스, 배송료 등의 비용부담과 관련한 내용에 대한 확인</li>
+            <li>이 약관에 동의하고 위 사항을 확인하거나 거부하는 표시</li>
+            <li>결제수단의 선택 및 결제</li>
+          </ul>
+        </li>
+        <li>상품의 가격은 각 상품 페이지와 주문서에 표시된 금액을 기준으로 합니다. 쿨링 큐브의 판매가격은 정가 157,000원에서 상시 5% 할인된 149,000원이며, 배송비 3,000원이 별도로 부과됩니다(무료배송 없음). 최종 결제 금액은 주문서에서 확인할 수 있습니다.</li>
+        <li>결제는 회사가 제공하는 신용·체크카드, 계좌이체, 간편결제, 가상계좌(무통장입금) 등 결제수단으로 할 수 있으며, 결제 처리는 회사와 계약한 전자지급결제대행사를 통해 이루어집니다. 이용 가능한 결제수단은 결제대행 계약 및 몰의 운영 상황에 따라 달라질 수 있습니다.</li>
+        <li>회사는 이용자의 구매신청에 대하여 다음 각 호에 해당하면 승낙하지 않을 수 있습니다.
+          <ul>
+            <li>신청 내용에 허위, 기재누락, 오기가 있는 경우</li>
+            <li>미성년자가 법정대리인의 동의를 얻지 못한 경우</li>
+            <li>기타 구매신청에 승낙하는 것이 회사의 기술상 현저히 지장이 있다고 판단하는 경우</li>
+          </ul>
+        </li>
+        <li>구매계약은 회사의 승낙(주문 확인 통지)이 이용자에게 도달한 시점에 성립합니다. 회사가 승낙의 통지를 한 후 재고 부족 등의 사유로 상품을 제공할 수 없는 경우, 회사는 지체 없이 그 사유를 이용자에게 통지하고 대금을 받은 경우에는 환불 등 필요한 조치를 취합니다.</li>
+      </ol>
+
+      <h4>제9조 (배송)</h4>
+      <ol>
+        <li>배송비는 3,000원이며, 무료배송은 제공하지 않습니다. 도서산간 지역 등 일부 지역은 추가 배송비가 발생할 수 있으며, 이 경우 회사는 사전에 안내합니다.</li>
+        <li>회사는 이용자가 상품을 공급받을 수 있도록 주문 후 1주일 이내에 상품을 출고합니다. 천재지변, 재고 사정 등 부득이한 사유로 출고가 지연되는 경우 회사는 지체 없이 이용자에게 그 사유와 예상 일정을 통지합니다.</li>
+        <li>이용자가 입력한 배송지 정보의 오류로 인한 배송 지연 또는 오배송에 대해서는 회사가 책임을 지지 않습니다. 다만, 회사의 고의 또는 과실이 있는 경우에는 그러하지 아니합니다.</li>
+      </ol>
+
+      <h4>제10조 (청약철회 및 교환·반품)</h4>
+      <ol>
+        <li>이용자는 상품을 수령한 날부터 7일 이내에 청약철회(교환·반품)를 신청할 수 있습니다. 신청은 고객센터(0507-1351-3199) 또는 이메일(manishion@naver.com)로 할 수 있습니다.</li>
+        <li>다음 각 호의 경우에는 청약철회가 제한될 수 있습니다.
+          <ul>
+            <li>이용자의 책임 있는 사유로 상품이 멸실 또는 훼손된 경우(다만, 상품의 내용을 확인하기 위하여 포장 등을 훼손한 경우는 제외합니다)</li>
+            <li>상품을 개봉·사용하여 상품의 가치가 현저히 감소한 경우</li>
+            <li>시간의 경과에 의하여 재판매가 곤란할 정도로 상품의 가치가 현저히 감소한 경우</li>
+            <li>복제가 가능한 상품의 포장을 훼손한 경우</li>
+          </ul>
+        </li>
+        <li>상품의 내용이 표시·광고 내용과 다르거나 계약 내용과 다르게 이행된 경우에는 상품을 수령한 날부터 3개월 이내, 그 사실을 안 날 또는 알 수 있었던 날부터 30일 이내에 청약철회를 할 수 있습니다.</li>
+        <li>단순 변심에 의한 교환·반품의 경우 왕복 배송비는 이용자가 부담합니다. 초기 불량 또는 오배송의 경우에는 회사가 배송비를 부담하여 무료로 교환·반품해 드립니다.</li>
+        <li>이용자는 청약철회 신청 후 회사의 안내에 따라 상품을 반환하여야 하며, 회사는 반환된 상품을 확인한 후 교환 또는 환불 절차를 진행합니다.</li>
+      </ol>
+
+      <h4>제11조 (환불)</h4>
+      <ol>
+        <li>회사는 이용자가 청약철회를 한 경우 반환된 상품을 확인한 날부터 3영업일 이내에 이미 지급받은 대금을 환불하거나 결제 취소에 필요한 조치를 취합니다. 다만, 결제대행사 및 카드사 등의 사정에 따라 실제 환불 반영까지 시일이 소요될 수 있습니다.</li>
+        <li>단순 변심에 의한 반품의 경우 왕복 배송비는 환불 금액에서 공제될 수 있습니다.</li>
+        <li>회사는 이용자가 신용카드 등 결제수단으로 대금을 지급한 경우, 지체 없이 해당 결제수단을 제공한 사업자로 하여금 대금 청구를 정지 또는 취소하도록 요청합니다.</li>
+      </ol>
+
+      <h4>제12조 (A/S 및 품질보증)</h4>
+      <ol>
+        <li>쿨링 큐브의 품질보증기간은 구매일로부터 3개월이며, 보증기간 내 정상적인 사용 상태에서 발생한 고장에 대해서는 무상 A/S를 제공합니다.</li>
+        <li>고객 과실로 인한 고장, 소모품의 교체 등은 무상 보증에서 제외되며, 이 경우 유상 수리 가능 여부와 비용을 사전에 안내합니다.</li>
+        <li>A/S 접수 및 문의는 고객센터(0507-1351-3199) 또는 이메일(manishion@naver.com)로 할 수 있으며, 기타 품질보증 및 피해보상에 관한 사항은 「소비자분쟁해결기준」(공정거래위원회 고시)에 따릅니다.</li>
+        <li>본 제품은 의료기기가 아닙니다. 질병의 진단·치료·예방을 목적으로 하지 않으며, 사용 전 제품의 주의사항을 확인하여야 합니다.</li>
+      </ol>
+
+      <h4>제13조 (회사의 의무)</h4>
+      <ol>
+        <li>회사는 법령과 이 약관이 금지하거나 공서양속에 반하는 행위를 하지 않으며, 이 약관이 정하는 바에 따라 지속적이고 안정적으로 상품을 제공하기 위해 최선을 다합니다.</li>
+        <li>회사는 이용자가 안전하게 서비스를 이용할 수 있도록 개인정보 보호를 위한 보안 시스템을 갖추며, 개인정보처리방침을 공시하고 준수합니다.</li>
+        <li>회사는 이용자가 제기하는 정당한 의견이나 불만을 반영하고 그 피해를 보상처리하기 위하여 필요한 조치를 취합니다.</li>
+      </ol>
+
+      <h4>제14조 (회원의 의무)</h4>
+      <ol>
+        <li>이용자는 다음 행위를 하여서는 안 됩니다.
+          <ul>
+            <li>신청 또는 변경 시 허위 내용의 등록</li>
+            <li>타인의 정보 도용</li>
+            <li>회사가 게시한 정보의 변경</li>
+            <li>회사가 정한 정보 이외의 정보(컴퓨터 프로그램 등)의 송신 또는 게시</li>
+            <li>회사 및 제3자의 저작권 등 지적재산권에 대한 침해</li>
+            <li>회사 및 제3자의 명예를 손상시키거나 업무를 방해하는 행위</li>
+            <li>외설 또는 폭력적인 메시지, 기타 공서양속에 반하는 정보를 몰에 공개 또는 게시하는 행위</li>
+          </ul>
+        </li>
+        <li>회원은 자신의 계정(이메일)과 비밀번호에 대한 관리 책임이 있으며, 이를 제3자에게 이용하게 해서는 안 됩니다. 계정이 도용되었거나 제3자가 사용하고 있음을 인지한 경우 즉시 회사에 통지하여야 합니다.</li>
+      </ol>
+
+      <h4>제15조 (저작권의 귀속 및 이용제한)</h4>
+      <ol>
+        <li>몰에 게시된 콘텐츠(텍스트, 이미지, 로고 등)에 대한 저작권 및 기타 지적재산권은 회사에 귀속됩니다.</li>
+        <li>이용자는 몰을 이용함으로써 얻은 정보를 회사의 사전 승낙 없이 복제, 송신, 출판, 배포, 방송 기타 방법에 의하여 영리 목적으로 이용하거나 제3자에게 이용하게 하여서는 안 됩니다.</li>
+      </ol>
+
+      <h4>제16조 (면책)</h4>
+      <ol>
+        <li>회사는 천재지변, 전쟁, 기간통신사업자의 서비스 중지 등 불가항력으로 인하여 서비스를 제공할 수 없는 경우에는 서비스 제공에 관한 책임이 면제됩니다.</li>
+        <li>회사는 이용자의 귀책사유로 인한 서비스 이용의 장애에 대하여 책임을 지지 않습니다.</li>
+        <li>회사는 이용자가 상품의 사용법 및 주의사항을 준수하지 않아 발생한 손해에 대하여 책임을 지지 않습니다. 다만, 회사의 고의 또는 중대한 과실이 있는 경우에는 그러하지 아니합니다.</li>
+        <li>본 제품은 의료기기가 아니며, 회사는 제품 사용으로 인한 질병의 진단·치료·예방 효과를 보장하지 않습니다. 사용 중 불편함이 지속되는 경우 전문가와 상담하시기 바랍니다.</li>
+      </ol>
+
+      <h4>제17조 (분쟁 해결 및 관할법원)</h4>
+      <ol>
+        <li>회사와 이용자 간에 발생한 분쟁은 상호 협의하여 해결함을 원칙으로 합니다.</li>
+        <li>협의가 이루어지지 않을 경우, 이용자는 소비자분쟁조정위원회 등 관계 기관에 분쟁 조정을 신청할 수 있습니다.</li>
+        <li>회사와 이용자 간에 제기된 소송은 대한민국 법을 준거법으로 하며, 민사소송법상의 관할법원에 제기합니다.</li>
+      </ol>
+
+      <h4>부칙</h4>
+      <p>이 약관은 2026년 12월 27일부터 시행합니다.</p>
+    </div>
+
+    <div class="legal-body" id="legalPrivacy" hidden>
+      <p>마니션(이하 "회사")은 이용자의 개인정보를 중요시하며, 「개인정보 보호법」 등 관련 법령을 준수합니다. 회사는 본 개인정보처리방침을 통해 이용자가 제공하는 개인정보가 어떠한 용도와 방식으로 이용되고 있으며, 개인정보 보호를 위해 어떠한 조치가 취해지고 있는지 알려드립니다.</p>
+      <div class="legal-meta">
+        <b>개인정보보호책임자</b>: 함형빈 (대표)<br>
+        연락처: 0507-1351-3199 · 이메일: manishion@naver.com<br>
+        주소: 경기도 수원시 장안구 서부로 2139, 5층 5032-133호(율전동, SK HUB BLUE)
+      </div>
+
+      <h4>1. 개인정보의 수집 항목 및 수집 방법</h4>
+      <table>
+        <tr><th style="width:26%">구분</th><th>수집 항목</th></tr>
+        <tr><td>회원가입</td><td>이름, 이메일, 휴대폰 번호, 비밀번호(암호화하여 저장)</td></tr>
+        <tr><td>주문·결제</td><td>주문자 이름, 휴대폰 번호, 이메일, 수령인 이름, 배송지 주소(우편번호 포함), 배송 메모, 주문 상품·수량·금액, 결제수단 정보</td></tr>
+        <tr><td>배송지 관리</td><td>수령인 이름, 휴대폰 번호, 우편번호, 배송 주소</td></tr>
+        <tr><td>고객 문의</td><td>이름, 연락처, 이메일, 문의 내용</td></tr>
+        <tr><td>자동 수집</td><td>접속 기록, 기기·브라우저 정보, 쿠키 및 브라우저 저장 정보(로그인 상태 유지 등)</td></tr>
+      </table>
+      <p>개인정보는 회원가입, 주문서 작성, 배송지 등록, 고객 문의 등 이용자가 직접 입력하는 방법과 서비스 이용 과정에서 자동으로 생성·수집되는 방법으로 수집합니다. 카드번호 등 결제 인증정보는 전자지급결제대행사가 직접 처리하며, 회사는 이를 저장하지 않습니다.</p>
+
+      <h4>2. 개인정보의 수집 및 이용 목적</h4>
+      <ul>
+        <li>회원 관리: 회원 식별, 본인 확인, 회원자격 유지·관리, 부정 이용 방지</li>
+        <li>주문·결제·배송: 상품 주문 접수, 대금 결제, 상품 배송, 주문 내역 조회</li>
+        <li>교환·반품·환불 및 A/S 처리</li>
+        <li>고객 문의 응대 및 공지사항 전달</li>
+        <li>법령상 의무 이행 및 분쟁 대응</li>
+      </ul>
+      <p>광고성 정보는 이용자가 별도로 동의한 경우에만 발송합니다.</p>
+
+      <h4>3. 개인정보의 보유 및 이용 기간</h4>
+      <p>회사는 원칙적으로 개인정보의 수집 및 이용 목적이 달성된 후에는 해당 정보를 지체 없이 파기합니다. 회원 정보는 회원 탈퇴 시 파기합니다. 다만, 관련 법령에 따라 보존할 필요가 있는 경우 아래 기간 동안 보관합니다.</p>
+      <table>
+        <tr><th>보존 항목</th><th style="width:30%">보존 기간</th><th style="width:34%">근거 법령</th></tr>
+        <tr><td>계약 또는 청약철회 등에 관한 기록</td><td>5년</td><td>전자상거래 등에서의 소비자보호에 관한 법률</td></tr>
+        <tr><td>대금결제 및 재화 등의 공급에 관한 기록</td><td>5년</td><td>전자상거래 등에서의 소비자보호에 관한 법률</td></tr>
+        <tr><td>소비자의 불만 또는 분쟁처리에 관한 기록</td><td>3년</td><td>전자상거래 등에서의 소비자보호에 관한 법률</td></tr>
+        <tr><td>표시·광고에 관한 기록</td><td>6개월</td><td>전자상거래 등에서의 소비자보호에 관한 법률</td></tr>
+        <tr><td>접속 로그 기록</td><td>3개월</td><td>통신비밀보호법</td></tr>
+      </table>
+      <p>분쟁이 진행 중인 경우에는 분쟁이 해결될 때까지 해당 정보를 보관할 수 있습니다.</p>
+
+      <h4>4. 개인정보의 제3자 제공</h4>
+      <p>회사는 이용자의 개인정보를 원칙적으로 외부에 제공하지 않습니다. 다만, 상품 배송과 결제 등 계약 이행을 위해 필요한 경우 아래와 같이 제공하며, 법령에 근거가 있는 경우에도 제공할 수 있습니다.</p>
+      <table>
+        <tr><th style="width:24%">제공받는 자</th><th style="width:28%">제공 목적</th><th>제공 항목</th><th style="width:24%">보유 기간</th></tr>
+        <tr><td>배송 업무를 수행하는 택배사</td><td>상품 배송</td><td>수령인 이름, 배송지 주소, 연락처</td><td>배송 완료 후 법령상 보존 기간</td></tr>
+        <tr><td>전자지급결제대행사 (계약 체결 후 업체명을 본 방침에 고지)</td><td>결제 처리 및 환불</td><td>주문자 정보, 주문 금액, 결제 관련 정보</td><td>결제 완료 후 법령상 보존 기간</td></tr>
+      </table>
+
+      <h4>5. 개인정보 처리의 위탁</h4>
+      <p>회사는 서비스 제공을 위해 아래와 같이 개인정보 처리 업무를 위탁하고 있으며, 위탁 계약 시 개인정보가 안전하게 관리될 수 있도록 필요한 사항을 규정합니다.</p>
+      <table>
+        <tr><th style="width:36%">수탁업체</th><th>위탁 업무</th></tr>
+        <tr><td>Supabase, Inc.</td><td>회원·주문·배송지 데이터 저장 및 회원 인증 시스템 운영</td></tr>
+        <tr><td>Vercel, Inc.</td><td>웹사이트 호스팅 및 운영</td></tr>
+        <tr><td>전자지급결제대행사 (계약 체결 후 업체명을 본 방침에 고지)</td><td>결제 처리 및 환불</td></tr>
+      </table>
+      <p>위 수탁업체의 서비스 이용 과정에서 개인정보가 국외 서버에 저장·처리될 수 있습니다. 국외로 이전되는 항목은 본 방침 제1항의 수집 항목이며, 서비스 이용 시 정보통신망을 통해 이전되고, 보유 기간은 본 방침 제3항을 따릅니다. 이용자는 국외 이전을 거부할 수 있으나, 이 경우 회원가입 및 주문 등 서비스 이용이 제한될 수 있습니다. 거부 의사는 개인정보보호책임자 연락처로 알려 주시기 바랍니다.</p>
+
+      <h4>6. 정보주체의 권리와 행사 방법</h4>
+      <ol>
+        <li>이용자는 언제든지 자신의 개인정보에 대한 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다.</li>
+        <li>배송지 정보는 마이페이지에서 직접 수정·삭제할 수 있으며, 그 밖의 요청은 개인정보보호책임자에게 이메일 또는 전화로 연락하시면 지체 없이 조치하겠습니다.</li>
+        <li>회원 탈퇴를 원하는 경우 고객센터 또는 이메일을 통해 요청할 수 있으며, 회사는 지체 없이 처리합니다. 다만, 법령에 따라 보존해야 하는 정보는 제3항의 기간 동안 보관 후 파기합니다.</li>
+        <li>만 14세 미만 아동의 개인정보에 대해서는 법정대리인이 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다.</li>
+      </ol>
+
+      <h4>7. 개인정보의 파기 절차 및 방법</h4>
+      <ol>
+        <li>회사는 개인정보의 보유 기간이 경과하거나 처리 목적이 달성된 경우 지체 없이 해당 개인정보를 파기합니다.</li>
+        <li>전자적 파일 형태의 정보는 복구 및 재생이 불가능한 방법으로 삭제하며, 종이에 출력된 개인정보는 분쇄하거나 소각하여 파기합니다.</li>
+      </ol>
+
+      <h4>8. 개인정보의 안전성 확보 조치</h4>
+      <ul>
+        <li>개인정보에 대한 접근 권한을 최소한의 담당자로 제한합니다.</li>
+        <li>비밀번호는 암호화하여 저장하며, 개인정보 전송 구간은 암호화(HTTPS)합니다.</li>
+        <li>개인정보 처리 시스템에 대한 접근 기록을 보관하고, 보안 취약점을 정기적으로 점검합니다.</li>
+      </ul>
+
+      <h4>9. 쿠키 및 브라우저 저장 기술의 사용</h4>
+      <p>회사는 로그인 상태 유지 등 서비스 제공을 위해 쿠키 및 브라우저 저장 기술을 사용할 수 있습니다. 이용자는 브라우저 설정을 통해 쿠키 저장을 거부하거나 삭제할 수 있으나, 이 경우 로그인 등 일부 서비스 이용이 제한될 수 있습니다.</p>
+
+      <h4>10. 개인정보보호책임자</h4>
+      <p>회사는 개인정보 처리에 관한 업무를 총괄하고, 개인정보 관련 문의 및 불만을 처리하기 위하여 아래와 같이 개인정보보호책임자를 지정하고 있습니다.</p>
+      <ul>
+        <li>성명: 함형빈 (대표)</li>
+        <li>연락처: 0507-1351-3199</li>
+        <li>이메일: manishion@naver.com</li>
+      </ul>
+
+      <h4>11. 권익침해 구제 방법</h4>
+      <p>이용자는 개인정보 침해에 대한 구제를 받기 위하여 아래 기관에 분쟁 해결이나 상담을 신청할 수 있습니다.</p>
+      <ul>
+        <li>개인정보 분쟁조정위원회: 1833-6972 (www.kopico.go.kr)</li>
+        <li>개인정보침해신고센터: 118 (privacy.kisa.or.kr)</li>
+        <li>대검찰청 사이버수사과: 1301 (www.spo.go.kr)</li>
+        <li>경찰청 사이버수사국: 182 (ecrm.police.go.kr)</li>
+      </ul>
+
+      <h4>12. 개인정보처리방침의 변경</h4>
+      <p>본 개인정보처리방침의 내용 추가, 삭제 및 수정이 있을 경우 시행일 최소 7일 전에 몰을 통해 공지합니다. 다만, 이용자의 권리에 중요한 변경이 있을 경우에는 최소 30일 전에 공지합니다.</p>
+
+      <h4>부칙</h4>
+      <p>본 개인정보처리방침은 2026년 12월 27일부터 시행합니다.</p>
+    </div>
   </div>
 </div>
 
@@ -1242,6 +1577,8 @@ byId("overlay").addEventListener("click", function(){
 });
 document.addEventListener("keydown", function(e){
   if(e.key === "Escape"){
+    /* 약관 모달이 다른 모달 위에 열려 있으면 약관만 먼저 닫습니다. */
+    if(byId("legalModal").classList.contains("open")){ closeModal("legalModal"); return; }
     closeCart();
     Array.prototype.forEach.call(document.querySelectorAll(".modal.open"), function(m){ closeModal(m.id); });
   }
@@ -1292,7 +1629,34 @@ function setUser(user){
   chip.classList.toggle("show", !!user);
   chip.textContent = user ? "마이페이지" : "";
 }
-byId("joinAgree").addEventListener("click", function(){ this.classList.toggle("on"); });
+["joinAgreeTerms", "joinAgreePrivacy"].forEach(function(id){
+  byId(id).addEventListener("click", function(){
+    this.classList.toggle("on");
+    this.setAttribute("aria-pressed", this.classList.contains("on") ? "true" : "false");
+  });
+});
+
+/* ===== 이용약관 / 개인정보처리방침 ===== */
+function switchLegal(type){
+  var isTerms = type !== "privacy";
+  byId("legalTerms").hidden = !isTerms;
+  byId("legalPrivacy").hidden = isTerms;
+  byId("legalTitle").textContent = isTerms ? "이용약관" : "개인정보처리방침";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-legal-tab]"), function(b){
+    b.classList.toggle("active", b.getAttribute("data-legal-tab") === (isTerms ? "terms" : "privacy"));
+  });
+  byId("legalBox").scrollTop = 0;
+}
+function openLegal(type){
+  switchLegal(type);
+  openModal("legalModal");
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-legal-open]"), function(el){
+  el.addEventListener("click", function(){ openLegal(el.getAttribute("data-legal-open")); });
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-legal-tab]"), function(b){
+  b.addEventListener("click", function(){ switchLegal(b.getAttribute("data-legal-tab")); });
+});
 
 function esc(v){
   return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){
@@ -1369,7 +1733,8 @@ byId("joinForm").addEventListener("submit", function(e){
   ok = setValid(pw, pw.value.length >= 8) && ok;
   ok = setValid(pw2, pw2.value === pw.value && pw2.value.length > 0) && ok;
   if(!ok){ toast("입력 내용을 다시 확인해 주세요."); return; }
-  if(!byId("joinAgree").classList.contains("on")){ toast("필수 약관에 동의해 주세요."); return; }
+  if(!byId("joinAgreeTerms").classList.contains("on")){ toast("이용약관에 동의해 주세요. (필수)"); return; }
+  if(!byId("joinAgreePrivacy").classList.contains("on")){ toast("개인정보 수집·이용에 동의해 주세요. (필수)"); return; }
   var form = this;
   var profile = { name: name.value.trim(), phone: phone.value.trim() };
   setBusy(form, true, "가입 중…");
@@ -1398,7 +1763,10 @@ byId("joinForm").addEventListener("submit", function(e){
     setBusy(form, false);
     closeModal("authModal");
     form.reset();
-    byId("joinAgree").classList.remove("on");
+    ["joinAgreeTerms", "joinAgreePrivacy"].forEach(function(id){
+      byId(id).classList.remove("on");
+      byId(id).setAttribute("aria-pressed", "false");
+    });
     if(user){ toast(profile.name + "님, 마니션에 오신 것을 환영해요!"); }
     else { toast("가입이 접수됐어요. 이메일 인증 후 로그인해 주세요."); }
   }).catch(function(err){
